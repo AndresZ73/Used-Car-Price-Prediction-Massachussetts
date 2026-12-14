@@ -1,25 +1,45 @@
-# Used-Car-Price-Prediction-Massachussetts
+# Used Car Price Analysis — Massachusetts
 
-This project analyzes Craigslist used car listings in Massachusetts to identify the factors that drive asking prices. It measures the price premium for AWD/4WD, the discount for rebuilt or salvage titles, how fast luxury brands (BMW, Audi, Mercedes-Benz) lose value with age compared to mass-market brands, and how much value a car loses per 10,000 miles. It then builds regression models to predict prices and estimate how much each vehicle feature is associated with price differences.  
+This project analyzes Craigslist used car asking prices in Massachusetts to examine how vehicle characteristics relate to listed prices. It investigates the price premium for AWD/4WD vehicles, the discount for rebuilt or salvage titles on cars under 10 years old, how fast luxury brands (BMW, Audi, and Mercedes-Benz) depreciate with age compared with mass-market brands (such as Toyota, Honda, Ford, Chevrolet, and Nissan), and how asking prices change per 10,000 miles across mileage brackets.
 
+Using cleaned Massachusetts listings (3,789 listings from a 2026 Craigslist snapshot), the project combines log-linear regression with bootstrap confidence intervals and a Random Forest model to estimate percentage differences and predict asking prices. Because Craigslist prices reflect seller asking prices rather than final sale prices, results describe listed market values rather than completed transactions.
 
-Dataset link:
+## Dataset
 
-https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data
+The original raw dataset is sourced from Kaggle: [Craigslist Cars+Trucks Data](https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data). Because the full raw dataset is **1.1 GB**—which exceeds GitHub's file size limits—the original file is not included directly in this repository and can be downloaded via the link above.
 
-Questions to resolve:
+To make the data lightweight and reproducible for this repository, the raw dataset was filtered down to the relevant subset of records and limited to the following **20 columns**, saved inside `vehicles_filtered.zip`:
 
-* How much higher are asking prices for AWD/4WD vehicles than for FWD/RWD vehicles in Massachusetts? 
+- `id`
+- `price`
+- `year`
+- `manufacturer`
+- `model`
+- `condition`
+- `cylinders`
+- `fuel`
+- `odometer`
+- `title_status`
+- `transmission`
+- `drive`
+- `type`
+- `state`
+- `region`
+- `county`
+- `posting_date`
+- `seller_type`
+- `odometer_broken`
+- `odometer_rolled_over`
 
-* What percentage discount do sellers have to offer for vehicles with a rebuilt or salvage title compared to a clean title for cars that are under 10 years old? 
+## Research Questions
 
-* Between 5 and 15 years of age, which of BMW, Audi, and Mercedes-Benz shows the slowest decline in asking price per year of age, and how does that compare with mass-market brands (e.g., Toyota, Honda, Ford, Chevrolet, Nissan) in Massachusetts listings? 
+- **AWD/4WD price premium:** How much higher are asking prices for AWD/4WD vehicles than for FWD/RWD vehicles in Massachusetts after accounting for other vehicle features[cite: 2]?
+- **Rebuilt/salvage title discount:** What percentage discount do sellers offer for vehicles with a rebuilt or salvage title compared with clean-title vehicles among cars under 10 years old[cite: 2]?
+- **Luxury vs. mass-market depreciation:** Between 5 and 15 years of age, which of BMW, Audi, and Mercedes-Benz shows the slowest decline in asking price per year of age, and how does that compare with mass-market brands in Massachusetts listings[cite: 2]?
+- **Mileage depreciation:** How much asking value does a used car in Massachusetts lose for every 10,000 miles added to its odometer, and how does this rate vary across mileage brackets (under 50k, 50k–100k, and over 100k miles)[cite: 2]?
 
-* How much resale value does a used car in Massachusetts lose for every 10,000 miles added to its odometer, and how does this depreciation rate vary across different mileage brackets (e.g. under 50k, 50k–100k, and over 100k)?
+## Methodology
 
-
-Question 4 needs quantitative analysis, since it asks how much value a car loses per 10,000 miles. 
-
-I will use Linear Regression on log(price) because its coefficients directly give the percentage loss per 10,000 miles across mileage brackets, and a Random Forest Regressor (scikit-learn) to check whether a nonlinear model predicts prices more accurately. 
-
-Both will be evaluated on a held-out test set using RMSE (average prediction error in dollars) and R² (percentage of price variation explained). 
+- **Log-linear regression with bootstrap intervals:** Ordinary least squares regression on $\ln(\text{price})$ converts coefficients into percentage price differences ($\exp(\beta) - 1$) across sequential control specifications, paired with bootstrap resampling to estimate uncertainty[cite: 2].
+- **Mileage brackets and Random Forest:** Linear regression with mileage bracket variables is compared against a `RandomForestRegressor` (`scikit-learn`) to capture nonlinear relationships without relying solely on fixed brackets[cite: 2].
+- **Model evaluation:** Models are evaluated using 5-fold cross-validation and a held-out test set, measuring prediction error in dollars via **RMSE** and explained variance via **$R^2$**[cite: 2].
